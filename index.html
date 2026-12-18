@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EthioPrint Pro | የህትመት አስተዳደር ስርዓት</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">EP</div>
+        <div>
+          <h1>EthioPrint Pro</h1>
+          <span data-i18n="subtitle">የህትመት አስተዳደር</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <span>📊</span> <span data-i18n="nav_dashboard">Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="jobs">
+          <span>🖨️</span> <span data-i18n="nav_jobs">Print Jobs</span>
+        </button>
+        <button class="nav-item" data-tab="customers">
+          <span>👥</span> <span data-i18n="nav_customers">Customers</span>
+        </button>
+        <button class="nav-item" data-tab="inventory">
+          <span>📦</span> <span data-i18n="nav_inventory">Inventory</span>
+        </button>
+        <button class="nav-item" data-tab="calculator">
+          <span>🧮</span> <span data-i18n="nav_calculator">Price Calculator</span>
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <span>📈</span> <span data-i18n="nav_reports">Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="offline-badge">● <span data-i18n="offline_mode">100% Offline Ready</span></div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuToggle">☰</button>
+          <h2 id="pageTitle" data-i18n="nav_dashboard">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <button class="lang-btn" id="langToggle">አማርኛ / EN</button>
+          <button class="btn btn-primary" id="quickNewJobBtn">+ <span data-i18n="new_job">New Job</span></button>
+        </div>
+      </header>
+
+      <!-- Content Sections -->
+      <main class="content">
+        <!-- DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_revenue">Total Revenue</div>
+              <div class="kpi-value" id="kpiRevenue">0 ETB</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_jobs">Total Jobs</div>
+              <div class="kpi-value" id="kpiTotalJobs">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_pending">Pending / Printing</div>
+              <div class="kpi-value" id="kpiPendingJobs">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-i18n="kpi_lowstock">Low Stock Alerts</div>
+              <div class="kpi-value danger-text" id="kpiLowStock">0</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="chart_title">Revenue by Print Type (ETB)</h3>
+              </div>
+              <canvas id="revenueChart" width="520" height="260"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="recent_jobs">Recent Print Jobs</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="col_customer">Customer</th>
+                      <th data-i18n="col_type">Type</th>
+                      <th data-i18n="col_total">Total</th>
+                      <th data-i18n="col_status">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentJobsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRINT JOBS -->
+        <section id="tab-jobs" class="tab-panel">
+          <div class="card">
+            <div class="card-header flex-between">
+              <h3 data-i18n="nav_jobs">Print Jobs</h3>
+              <div class="filters">
+                <input type="text" id="jobSearch" class="input" placeholder="Search customer or job..." />
+                <select id="jobStatusFilter" class="input">
+                  <option value="All">All Status</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Printing">Printing</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th data-i18n="col_customer">Customer</th>
+                    <th data-i18n="col_phone">Phone</th>
+                    <th data-i18n="col_type">Type</th>
+                    <th data-i18n="col_qty">Qty</th>
+                    <th data-i18n="col_total">Total (ETB)</th>
+                    <th data-i18n="col_payment">Payment</th>
+                    <th data-i18n="col_status">Status</th>
+                    <th data-i18n="col_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="jobsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section id="tab-customers" class="tab-panel">
+          <div class="card">
+            <div class="card-header flex-between">
+              <h3 data-i18n="nav_customers">Customers</h3>
+              <button class="btn btn-primary" id="addCustomerBtn">+ <span data-i18n="add_customer">Add Customer</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-i18n="col_name">Full Name / Company</th>
+                    <th data-i18n="col_phone">Phone (+251)</th>
+                    <th data-i18n="col_city">City</th>
+                    <th data-i18n="col_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="tab-inventory" class="tab-panel">
+          <div class="card">
+            <div class="card-header flex-between">
+              <h3 data-i18n="nav_inventory">Inventory</h3>
+              <button class="btn btn-primary" id="addInventoryBtn">+ <span data-i18n="add_item">Add Item</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="col_item">Item Name</th>
+                    <th data-i18n="col_stock">Stock Qty</th>
+                    <th data-i18n="col_unit">Unit</th>
+                    <th data-i18n="col_status">Status</th>
+                    <th data-i18n="col_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CALCULATOR -->
+        <section id="tab-calculator" class="tab-panel">
+          <div class="card calc-card">
+            <h3 data-i18n="nav_calculator">Price Calculator (ETB)</h3>
+            <div class="form-grid">
+              <div class="form-group">
+                <label data-i18n="col_type">Print Type</label>
+                <select id="calcType" class="input">
+                  <option value="Business Card">Business Card (4 ETB/pcs)</option>
+                  <option value="Flyer A4">Flyer A4 Color (12 ETB/pcs)</option>
+                  <option value="Banner">Vinyl Banner (450 ETB/m²)</option>
+                  <option value="T-Shirt">T-Shirt Print (280 ETB/pcs)</option>
+                  <option value="Booklet">Booklet / Thesis (95 ETB/pcs)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="col_qty">Quantity / Size (m²)</label>
+                <input type="number" id="calcQty" class="input" value="100" min="1" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="col_discount">Discount (%)</label>
+                <input type="number" id="calcDiscount" class="input" value="0" min="0" max="50" />
+              </div>
+              <div class="form-group checkbox-group">
+                <label><input type="checkbox" id="calcVat" checked /> Include 15% VAT</label>
+              </div>
+            </div>
+
+            <div class="calc-summary">
+              <div><span data-i18n="subtotal">Subtotal:</span> <strong id="calcSubtotal">0 ETB</strong></div>
+              <div><span>VAT (15%):</span> <strong id="calcVatAmount">0 ETB</strong></div>
+              <div class="calc-total"><span data-i18n="col_total">Total:</span> <strong id="calcTotal">0 ETB</strong></div>
+            </div>
+
+            <button class="btn btn-primary" id="calcToJobBtn" data-i18n="convert_job">Convert to Print Job</button>
+          </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section id="tab-reports" class="tab-panel">
+          <div class="card">
+            <div class="card-header flex-between">
+              <h3 data-i18n="nav_reports">Reports & Backup</h3>
+              <div class="filters">
+                <button class="btn btn-primary" id="exportCsvBtn">Export CSV</button>
+                <button class="btn btn-danger" id="resetDataBtn">Reset Demo Data</button>
+              </div>
+            </div>
+            <p class="muted" data-i18n="report_note">All data is stored locally in your browser. Export CSV to keep a backup on your PC.</p>
+            <div class="kpi-grid" style="margin-top: 16px;">
+              <div class="kpi-card">
+                <div class="kpi-label">Completed Revenue</div>
+                <div class="kpi-value" id="repCompletedRev">0 ETB</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Pending Revenue</div>
+                <div class="kpi-value" id="repPendingRev">0 ETB</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Total Customers</div>
+                <div class="kpi-value" id="repCustomers">0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- JOB MODAL -->
+  <div class="modal-backdrop" id="jobModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 data-i18n="new_job">Add Print Job</h3>
+        <button class="close-btn" onclick="closeModal('jobModal')">&times;</button>
+      </div>
+      <form id="jobForm">
+        <div class="form-group">
+          <label>Customer Name</label>
+          <input type="text" id="jobCustomer" class="input" required placeholder="e.g. Abebe Kebede" />
+        </div>
+        <div class="form-group">
+          <label>Phone (+251)</label>
+          <input type="text" id="jobPhone" class="input" required placeholder="+251 911 234 567" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Print Type</label>
+            <select id="jobType" class="input">
+              <option value="Business Card">Business Card</option>
+              <option value="Flyer A4">Flyer A4</option>
+              <option value="Banner">Banner</option>
+              <option value="T-Shirt">T-Shirt</option>
+              <option value="Booklet">Booklet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" id="jobQty" class="input" required min="1" value="100" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Total Price (ETB)</label>
+            <input type="number" id="jobTotal" class="input" required min="1" value="400" />
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select id="jobPayment" class="input">
+              <option value="Telebirr">Telebirr</option>
+              <option value="CBE Birr">CBE Birr</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="jobStatus" class="input">
+            <option value="Pending">Pending</option>
+            <option value="Printing">Printing</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal('jobModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal receipt-modal">
+      <div class="receipt-box" id="receiptContent"></div>
+      <div class="modal-actions no-print">
+        <button class="btn" onclick="closeModal('receiptModal')">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">Print Receipt / ደረሰኝ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
